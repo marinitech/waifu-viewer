@@ -1,0 +1,115 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # ---------------------------------------------------------------- smoke
+  smoke:
+    name: Smoke test (Linux)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install deps
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libegl1 libgl1 libxkbcommon0 libdbus-1-3
+          pip install "PySide6>=6.5" "Pillow>=10"
+      - name: Launch offscreen self-test
+        run: |
+          QT_QPA_PLATFORM=offscreen WAIFU_SELFTEST=1 timeout 90 \
+            python src/waifu_viewer/app.py
+
+  # ---------------------------------------------------------------- lint
+  lint:
+    name: Lint metadata
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install validators
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y appstream desktop-file-utils
+      - name: AppStream
+        run: appstreamcli validate --no-net flatpak/*.metainfo.xml
+      - name: Desktop entry
+        run: desktop-file-validate flatpak/*.desktop
+      - name: Python syntax
+        run: python -m compileall -q src/waifu_viewer
+
+  # ------------------------------------------------------------- windows
+  windows:
+    name: Windows x64
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install deps
+        run: pip install "PySide6>=6.5" "Pillow>=10" pyinstaller
+      - name: Build (onedir)
+        run: >
+          pyinstaller --noconfirm --clean --onedir --windowed
+          --name waifu-viewer
+          packaging/waifu-viewer.spec
+      - name: Package
+        shell: pwsh
+        run: Compress-Archive -Path dist/waifu-viewer/* -DestinationPath waifu-viewer-windows-x64.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: waifu-viewer-windows-x64
+          path: waifu-viewer-windows-x64.zip
+          if-no-files-found: error
+
+  # -------------------------------------------------------------- linux
+  appimage:
+    name: AppImage (Linux)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install deps
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libfuse2
+          pip install "PySide6>=6.5" "Pillow>=10" pyinstaller
+      - name: Build AppImage
+        run: bash packaging/build_appimage.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: waifu-viewer-appimage
+          path: packaging/dist/*.AppImage
+          if-no-files-found: error
+
+  # ------------------------------------------------------------- flatpak
+  flatpak:
+    name: Flatpak bundle
+    runs-on: ubuntu-latest
+    container:
+      image: ghcr.io/flathub-infra/flatpak-github-actions:kde-6.11
+      options: --privileged
+    steps:
+      - uses: actions/checkout@v4
+      - uses: flatpak/flatpak-github-actions/flatpak-builder@v6
+        with:
+          bundle: io.github.marinitech.WaifuViewer.flatpak
+          manifest-path: flatpak/dev.yml
+          cache-key: flatpak-${{ github.sha }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: waifu-viewer-flatpak
+          path: io.github.marinitech.WaifuViewer.flatpak
+          if-no-files-found: error

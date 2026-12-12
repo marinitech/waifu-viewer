@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Waifu Viewer
+Comment=Kawaii anime image viewer
+Exec=waifu-viewer
+Icon=io.github.marinitech.WaifuViewer
+Terminal=false
+Categories=Graphics;
+Keywords=anime;image;viewer;danbooru;
+StartupNotify=true
+StartupWMClass=waifu-viewer

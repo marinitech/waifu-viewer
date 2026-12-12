@@ -1,0 +1,69 @@
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  # ------------------------------------------------------------- windows
+  windows:
+    name: Windows x64
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install "PySide6>=6.5" "Pillow>=10" pyinstaller
+      - name: Build (onedir)
+        run: >
+          pyinstaller --noconfirm --clean --onedir --windowed
+          --name waifu-viewer
+          packaging/waifu-viewer.spec
+      - name: Package
+        shell: pwsh
+        run: Compress-Archive -Path dist/waifu-viewer/* -DestinationPath waifu-viewer-windows-x64.zip
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: waifu-viewer-windows-x64.zip
+          generate_release_notes: true
+
+  # -------------------------------------------------------------- linux
+  appimage:
+    name: AppImage
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y libfuse2
+          pip install "PySide6>=6.5" "Pillow>=10" pyinstaller
+      - run: bash packaging/build_appimage.sh
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: packaging/dist/*.AppImage
+
+  # ------------------------------------------------------------- flatpak
+  flatpak:
+    name: Flatpak bundle
+    runs-on: ubuntu-latest
+    container:
+      image: ghcr.io/flathub-infra/flatpak-github-actions:kde-6.11
+      options: --privileged
+    steps:
+      - uses: actions/checkout@v4
+      - uses: flatpak/flatpak-github-actions/flatpak-builder@v6
+        with:
+          bundle: io.github.marinitech.WaifuViewer.flatpak
+          manifest-path: flatpak/dev.yml
+          cache-key: flatpak-${{ github.sha }}
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: io.github.marinitech.WaifuViewer.flatpak

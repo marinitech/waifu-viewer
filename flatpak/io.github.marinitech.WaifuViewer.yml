@@ -1,0 +1,35 @@
+# Flathub-ready манифест.
+# Источник — git-тег вашего репозитория (Flathub собирает только из git).
+# После `git push origin v1.0.0` подставьте реальный commit SHA в поле commit.
+app-id: io.github.marinitech.WaifuViewer
+runtime: org.kde.Platform
+runtime-version: "6.11"
+sdk: org.kde.Sdk
+base: io.qt.PySide.BaseApp
+base-version: "6.11"
+command: waifu-viewer
+finish-args:
+  - --share=network
+  - --share=ipc
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --device=dri
+  - --filesystem=xdg-pictures
+modules:
+  - name: waifu-viewer
+    buildsystem: simple
+    build-commands:
+      # PySide6 приходит из BaseApp, Pillow приложению не обязателен
+      # (PIL используется только как fallback в try/except).
+      - pip3 install --no-deps --no-build-isolation --no-index --prefix=/app .
+      - install -Dm644 flatpak/io.github.marinitech.WaifuViewer.desktop
+        /app/share/applications/io.github.marinitech.WaifuViewer.desktop
+      - install -Dm644 flatpak/io.github.marinitech.WaifuViewer.metainfo.xml
+        /app/share/metainfo/io.github.marinitech.WaifuViewer.metainfo.xml
+      - install -Dm644 src/waifu_viewer/assets/icon.png
+        /app/share/icons/hicolor/512x512/apps/io.github.marinitech.WaifuViewer.png
+    sources:
+      - type: git
+        url: https://github.com/marinitech/waifu-viewer.git
+        tag: v1.0.0
+        commit: PUT_COMMIT_SHA_HERE

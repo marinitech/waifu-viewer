@@ -1,0 +1,41 @@
+# Локальный манифест для разработки: собирает текущий рабочий каталог,
+# а не git-тег. Используется из packaging/build_flatpak.sh.
+# Для Flathub используйте io.github.marinitech.WaifuViewer.yml
+app-id: io.github.marinitech.WaifuViewer
+runtime: org.kde.Platform
+runtime-version: "6.11"
+sdk: org.kde.Sdk
+base: io.qt.PySide.BaseApp
+base-version: "6.11"
+command: waifu-viewer
+finish-args:
+  - --share=network
+  - --share=ipc
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --device=dri
+  - --filesystem=xdg-pictures
+modules:
+  - name: waifu-viewer
+    buildsystem: simple
+    build-commands:
+      - pip3 install --no-deps --no-build-isolation --no-index --prefix=/app .
+      - install -Dm644 flatpak/io.github.marinitech.WaifuViewer.desktop
+        /app/share/applications/io.github.marinitech.WaifuViewer.desktop
+      - install -Dm644 flatpak/io.github.marinitech.WaifuViewer.metainfo.xml
+        /app/share/metainfo/io.github.marinitech.WaifuViewer.metainfo.xml
+      - install -Dm644 src/waifu_viewer/assets/icon.png
+        /app/share/icons/hicolor/512x512/apps/io.github.marinitech.WaifuViewer.png
+    sources:
+      - type: dir
+        path: ..
+        skip:
+          - .git
+          - .venv-build
+          - .flatpak-builder
+          - build
+          - dist
+          - packaging/AppDir
+          - packaging/dist
+          - flatpak/build
+          - flatpak/repo

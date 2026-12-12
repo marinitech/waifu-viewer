@@ -1,0 +1,34 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.venv-build/
+build/
+dist/
+
+# PyInstaller
+*.spec.bak
+
+# Flatpak
+.flatpak-builder/
+flatpak/build/
+flatpak/repo/
+*.flatpak
+
+# AppImage
+packaging/AppDir/
+packaging/dist/
+packaging/appimagetool-*.AppImage
+*.AppImage
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# локальные тестовые flatpak-репозитории
+.fpbuild/
+.fprepo/

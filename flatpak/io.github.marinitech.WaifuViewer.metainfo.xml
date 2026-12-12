@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.marinitech.WaifuViewer</id>
+
+  <name>Waifu Viewer</name>
+  <summary>Kawaii anime image viewer</summary>
+
+  <metadata_license>MIT</metadata_license>
+  <project_license>MIT</project_license>
+
+  <developer id="io.github.marinitech">
+    <name>marinitech</name>
+  </developer>
+
+  <description>
+    <p>
+      Waifu Viewer is a cute pink image viewer that fetches anime artwork from
+      Danbooru, Safebooru, NekosAPI and nekos.best and lets you browse it with a
+      single key press.
+    </p>
+    <p>Features:</p>
+    <ul>
+      <li>Three content modes: SFW only, mixed, and adult-only with an age confirmation.</li>
+      <li>An "AI-free" filter that hides images tagged as AI-generated.</li>
+      <li>Multiple sources with random sampling and background preloading for smooth paging.</li>
+      <li>Saving pictures to your Pictures folder with one key.</li>
+      <li>Keyboard shortcuts: Space or Right for next, S to save, O to switch source.</li>
+    </ul>
+  </description>
+
+  <launchable type="desktop-id">io.github.marinitech.WaifuViewer.desktop</launchable>
+
+  <url type="homepage">https://github.com/marinitech/waifu-viewer</url>
+  <url type="bugtracker">https://github.com/marinitech/waifu-viewer/issues</url>
+  <url type="vcs-browser">https://github.com/marinitech/waifu-viewer</url>
+
+  <screenshots>
+    <screenshot type="default">
+      <caption>The main window</caption>
+      <image type="source">https://raw.githubusercontent.com/marinitech/waifu-viewer/main/docs/screenshot.png</image>
+    </screenshot>
+  </screenshots>
+
+  <releases>
+    <release version="1.0.0" date="2026-12-13">
+      <description>
+        <p>First public release.</p>
+      </description>
+    </release>
+  </releases>
+
+  <categories>
+    <category>Graphics</category>
+  </categories>
+
+  <keywords>
+    <keyword>anime</keyword>
+    <keyword>image viewer</keyword>
+    <keyword>wallpaper</keyword>
+    <keyword>danbooru</keyword>
+  </keywords>
+
+  <content_rating type="oars-1.1">
+    <content_attribute id="sex-nudity">moderate</content_attribute>
+    <content_attribute id="sex-themes">moderate</content_attribute>
+  </content_rating>
+
+  <recommends>
+    <control>pointing</control>
+    <control>keyboard</control>
+  </recommends>
+
+  <requires>
+    <display_length compare="ge">360</display_length>
+  </requires>
+
+  <supports>
+    <control>touch</control>
+  </supports>
+</component>
