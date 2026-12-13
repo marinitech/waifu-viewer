@@ -18,7 +18,6 @@ public sources and lets you flip through it with a single key press.
 - **Smooth paging** — random sampling with a background preload buffer, so the next picture is already in memory.
 - **Auto slideshow** — advances every 5 seconds.
 - **One-key saving** — drops the current image into your Pictures folder.
-- **Kawaii UI** — animated buttons, rounded Varela Round font, gradient background, flowers in the margins.
 
 ## Keyboard shortcuts
 
@@ -33,15 +32,6 @@ Saved files land in `<Pictures>/Waifu/`.
 ---
 
 ## Installation
-
-### Windows
-
-1. Download `waifu-viewer-windows-x64.zip` from the [latest release](../../releases/latest).
-2. Extract it anywhere.
-3. Run `waifu-viewer.exe`.
-
-No Python required. On first launch Windows SmartScreen may warn you —
-click **More info** → **Run anyway**. The binary is not code-signed.
 
 ### Linux — AppImage
 
@@ -79,6 +69,12 @@ pipx install .
 ```
 
 Requires Python 3.9+ and PySide6 6.5+.
+
+### Windows
+
+1. Download `waifu-viewer-windows-x64.zip` from the [latest release](../../releases/latest).
+2. Extract it anywhere.
+3. Run `waifu-viewer.exe`.
 
 ---
 
