@@ -49,9 +49,9 @@ TARGET_BUFFER = 6
 MAX_INFLIGHT = 3
 
 MODES = [
-    ("Только SFW", "general"),
-    ("18+ разрешены", "mix"),
-    ("Только 18+", "explicit"),
+    ("SFW only", "general"),
+    ("18+ allowed", "mix"),
+    ("18+ only", "explicit"),
 ]
 
 BASE_TAG = "1girl"
@@ -375,11 +375,11 @@ class Fetcher:
 
     def _run(self, rating, no_ai, gen):
         try:
-            last = "нет результатов"
+            last = "no results"
             for _ in range(30):
                 p = self._pop_candidate(rating, no_ai)
                 if not p:
-                    last = "нет результатов ни в одном источнике"
+                    last = "no results in any source"
                     time.sleep(0.3)
                     continue
                 try:
@@ -446,37 +446,37 @@ class WaifuViewer(QMainWindow):
             logo.setFixedSize(46, 46)
             logo.setStyleSheet("background: transparent; border: none;")
             bar.addWidget(logo)
-        bar.addWidget(QLabel("✿ Режим:"))
+        bar.addWidget(QLabel("✿ Mode:"))
         self.mode = QComboBox()
         for label, _ in MODES:
             self.mode.addItem(label)
         self.mode.currentIndexChanged.connect(self.on_mode)
         bar.addWidget(self.mode)
 
-        self.no_ai = QCheckBox("✿ Без ИИ (без нейросетей)")
+        self.no_ai = QCheckBox("✿ No AI (hide generated)")
         self.no_ai.setChecked(self.settings.value("no_ai", True, bool))
         self.no_ai.toggled.connect(self.on_noai)
         bar.addWidget(self.no_ai)
 
-        self.btn_next = KawaiiButton("✿ Следующая")
-        self.btn_next.setToolTip("Следующая (Space / →)")
+        self.btn_next = KawaiiButton("✿ Next")
+        self.btn_next.setToolTip("Next (Space / →)")
         self.btn_next.clicked.connect(self.next_image)
         bar.addWidget(self.btn_next)
-        self.btn_save = KawaiiButton("❀ Сохранить")
-        self.btn_save.setToolTip("Сохранить (S)")
+        self.btn_save = KawaiiButton("❀ Save")
+        self.btn_save.setToolTip("Save (S)")
         self.btn_save.clicked.connect(self.save_current)
         bar.addWidget(self.btn_save)
-        self.btn_src = KawaiiButton("✿ Источник")
-        self.btn_src.setToolTip("Открыть источник (O)")
+        self.btn_src = KawaiiButton("✿ Source")
+        self.btn_src.setToolTip("Open source (O)")
         self.btn_src.clicked.connect(self.open_source)
         bar.addWidget(self.btn_src)
-        self.auto = QCheckBox("❀ Авто 5с")
+        self.auto = QCheckBox("❀ Auto 5s")
         self.auto.toggled.connect(self._toggle_auto)
         bar.addWidget(self.auto)
         bar.addStretch(1)
         root.addLayout(bar)
 
-        self.view = QLabel("Загрузка…")
+        self.view = QLabel("Loading…")
         self.view.setObjectName("view")
         self.view.setAlignment(Qt.AlignCenter)
         self.view.setMinimumSize(320, 240)
@@ -500,8 +500,8 @@ class WaifuViewer(QMainWindow):
 
         if selftest:
             self.ack18 = True
-        self.mode.setCurrentIndex(0)  # всегда старт SFW
-        self.statusBar().showMessage("Готово")
+        self.mode.setCurrentIndex(0)  # always start in SFW mode
+        self.statusBar().showMessage("Ready")
         self.ensure_buffer()
         if selftest:
             QTimer.singleShot(900, self.next_image)
@@ -520,14 +520,14 @@ class WaifuViewer(QMainWindow):
         label, key = MODES[idx]
         if key in ("mix", "explicit") and not self.ack18:
             r = QMessageBox.question(
-                self, "Контент 18+",
-                "Включаю режим для взрослых (18+).\nПодтверждаешь, что тебе есть 18?",
+                self, "Adult content",
+                "Switching to adult mode (18+).\nDo you confirm that you are 18 or older?",
                 QMessageBox.Yes | QMessageBox.No, QMessageBox.No)
             if r != QMessageBox.Yes:
                 self.mode.blockSignals(True)
                 self.mode.setCurrentIndex(0)
                 self.mode.blockSignals(False)
-                self.statusBar().showMessage("Остался в режиме SFW")
+                self.statusBar().showMessage("Stayed in SFW mode")
                 return
             self.ack18 = True
         self.reset_buffer()
@@ -554,7 +554,7 @@ class WaifuViewer(QMainWindow):
             self.inflight = 0
             self.gen += 1
             self.progress_at = time.time()
-            self.statusBar().showMessage("Долго нет ответа — пробую снова…")
+            self.statusBar().showMessage("No response for a while — retrying…")
             self.ensure_buffer()
 
     def drain(self):
@@ -572,7 +572,7 @@ class WaifuViewer(QMainWindow):
                 self.buffer.append(payload)
                 got_ok = True
             else:
-                self.statusBar().showMessage(f"Ошибка: {payload} — повторю")
+                self.statusBar().showMessage(f"Error: {payload} — retrying")
         self.ensure_buffer()
         if got_ok and (self.current is None or self.pending_next):
             self.pending_next = False
@@ -581,7 +581,7 @@ class WaifuViewer(QMainWindow):
     def show_next(self):
         if not self.buffer:
             self.pending_next = True
-            self.statusBar().showMessage("Загрузка следующей… (перелистнётся сама)")
+            self.statusBar().showMessage("Loading next… (will advance automatically)")
             self.ensure_buffer()
             return
         self.pending_next = False
@@ -590,12 +590,12 @@ class WaifuViewer(QMainWindow):
         self.current = item
         pm = to_pixmap(item["data"])
         if pm.isNull():
-            self.statusBar().showMessage("Битое изображение, дальше…")
+            self.statusBar().showMessage("Broken image, skipping…")
             QTimer.singleShot(30, self.show_next)
             return
         self.pixmap = pm
         self.render()
-        ai = "да" if item.get("is_ai") else "нет"
+        ai = "yes" if item.get("is_ai") else "no"
         self.statusBar().showMessage(
             f"[{item.get('origin','?')}]  {item.get('rating','?')}  •  "
             f"{item.get('artist') or '—'}  •  AI: {ai}  •  {pm.width()}×{pm.height()}")
@@ -625,9 +625,9 @@ class WaifuViewer(QMainWindow):
         try:
             with open(path, "wb") as f:
                 f.write(self.current["data"])
-            self.statusBar().showMessage(f"Сохранено: {path}")
+            self.statusBar().showMessage(f"Saved: {path}")
         except Exception as e:
-            self.statusBar().showMessage(f"Ошибка сохранения: {e}")
+            self.statusBar().showMessage(f"Save failed: {e}")
 
     def open_source(self):
         if not self.current:
@@ -636,7 +636,7 @@ class WaifuViewer(QMainWindow):
         if url:
             QDesktopServices.openUrl(QUrl(url))
         else:
-            self.statusBar().showMessage("Нет ссылки на источник")
+            self.statusBar().showMessage("No source link available")
 
     def _toggle_auto(self, on):
         if on:
