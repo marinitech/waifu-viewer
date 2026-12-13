@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "waifu-viewer"
-version = "1.0.0"
+version = "1.0.1"
 description = "Kawaii anime waifu image viewer (Danbooru / Safebooru / NekosAPI)"
 readme = "README.md"
 requires-python = ">=3.9"
