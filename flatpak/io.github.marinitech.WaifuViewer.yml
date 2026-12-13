@@ -31,5 +31,5 @@ modules:
     sources:
       - type: git
         url: https://github.com/marinitech/waifu-viewer.git
-        tag: v1.0.0
-        commit: PUT_COMMIT_SHA_HERE
+        tag: v1.0.1
+        commit: 6ecb6338369abbec54ef39f2e7a8a31134b6a1a2
